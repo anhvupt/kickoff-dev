@@ -3,15 +3,21 @@ import { contextBridge, ipcRenderer } from 'electron';
 contextBridge.exposeInMainWorld('electronAPI', {
   selectImages: () => ipcRenderer.invoke('select-images'),
   selectSaveFolder: () => ipcRenderer.invoke('select-save-folder'),
-  processImages: (data: { imagePaths: string[]; ratio: number; quality: number }) =>
-    ipcRenderer.invoke('process-images', data),
+  processImages: (data: {
+    imagePaths: string[];
+    ratio: number;
+    quality: number;
+  }) => ipcRenderer.invoke('process-images', data),
   saveImages: (data: { processedImages: any[]; saveFolder: string }) =>
     ipcRenderer.invoke('save-images', data),
   replaceImages: (data: { processedImages: any[] }) =>
     ipcRenderer.invoke('replace-images', data),
   selectVideos: () => ipcRenderer.invoke('select-videos'),
-  processVideos: (data: { videoPaths: string[]; ratio: number; quality: number }) =>
-    ipcRenderer.invoke('process-videos', data),
+  processVideos: (data: {
+    videoPaths: string[];
+    ratio: number;
+    quality: number;
+  }) => ipcRenderer.invoke('process-videos', data),
   saveVideos: (data: { processedVideos: any[]; saveFolder: string }) =>
     ipcRenderer.invoke('save-videos', data),
   replaceVideos: (data: { processedVideos: any[] }) =>
@@ -37,6 +43,24 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ) => callback(data);
     ipcRenderer.on('video-progress', listener);
     return () => ipcRenderer.removeListener('video-progress', listener);
+  },
+  selectTranscriptMedia: () => ipcRenderer.invoke('select-transcript-media'),
+  transcribeMedia: (data: { mediaPath: string }) =>
+    ipcRenderer.invoke('transcribe-media', data),
+  saveTranscriptSrt: (data: {
+    srt: string;
+    originalPath: string;
+    saveFolder: string;
+  }) => ipcRenderer.invoke('save-transcript-srt', data),
+  onTranscriptProgress: (
+    callback: (data: { step: 'extracting' | 'transcribing' }) => void
+  ) => {
+    const listener = (
+      _event: Electron.IpcRendererEvent,
+      data: { step: 'extracting' | 'transcribing' }
+    ) => callback(data);
+    ipcRenderer.on('transcript-progress', listener);
+    return () => ipcRenderer.removeListener('transcript-progress', listener);
   },
   captureScreenshot: (data: {
     url: string;
@@ -81,6 +105,5 @@ contextBridge.exposeInMainWorld('electronAPI', {
   deleteUrlSet: (id: string) => ipcRenderer.invoke('delete-url-set', id),
   saveScreenshotsZip: (data: {
     entries: { filename: string; buffer: number[] }[];
-  }) => ipcRenderer.invoke('save-screenshots-zip', data),
+  }) => ipcRenderer.invoke('save-screenshots-zip', data)
 });
-

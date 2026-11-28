@@ -32,6 +32,12 @@ npm start          # run from source (dev)
 - 💾 **Bulk Save** - Save all processed images to a folder
 - 🔄 **Replace Originals** - Replace original images with backups
 
+### Transcript
+- 📝 **Local Vietnamese speech-to-text** — drop a meeting recording (video or `mp3` / `m4a` / `wav`) and get plain text in the app
+- Uses the **ffmpeg already bundled** with Kickoff Dev to extract 16 kHz mono audio
+- Runs **mlx-whisper** from `~/.venvs/mlx-whisper` (model `mlx-community/whisper-large-v3-turbo`, language `vi`) — install that venv on the Mac yourself; the app does not install Python packages
+- Nothing is uploaded; one file at a time; **Save .srt** writes subtitles only after you pick a folder
+
 ### Screenshot Capture
 - 📸 **Single Capture** - Capture screenshots of any website
 - 📋 **Batch Capture** - Capture multiple URLs at once

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -10,7 +10,9 @@
     <div class="app-container">
       <header class="app-header">
         <h1 class="app-title">Kickoff Dev</h1>
-        <p class="app-subtitle">Images, video, screenshots &amp; secure passwords</p>
+        <p class="app-subtitle">
+          Images, video, transcripts, screenshots &amp; secure passwords
+        </p>
       </header>
 
       <div class="app-shell">
@@ -46,6 +48,22 @@
           <button
             class="sidebar-nav-item tab-btn"
             type="button"
+            data-tab="transcript"
+            role="tab"
+            aria-selected="false"
+            aria-controls="transcriptTab"
+            id="transcriptTabBtn">
+            <span class="tab-icon" aria-hidden="true">📝</span>
+            <span class="sidebar-nav-text">
+              <span class="sidebar-nav-title">Transcript</span>
+              <span class="sidebar-nav-desc"
+                >Local Vietnamese speech-to-text</span
+              >
+            </span>
+          </button>
+          <button
+            class="sidebar-nav-item tab-btn"
+            type="button"
             data-tab="screenshot"
             role="tab"
             aria-selected="false"
@@ -74,524 +92,713 @@
         </nav>
 
         <main class="app-main workspace-main">
-        <!-- Image Minimizer Tab -->
-        <div
-          class="tab-content active"
-          id="minimizerTab"
-          role="tabpanel"
-          aria-labelledby="minimizerTabBtn">
-          <div class="feature-section">
-            <div
-              class="drop-zone"
-              id="dropZone"
-              role="button"
-              tabindex="0"
-              aria-label="Drop images here or click to select">
-              <button
-                id="selectImagesBtn"
-                class="btn btn-primary"
-                aria-label="Select images to minimize">
-                <span class="btn-icon" aria-hidden="true">📁</span>
-                Select Images
-              </button>
-              <p class="drop-zone-text">or drag and drop images here</p>
-            </div>
-
-            <div
-              id="selectedImages"
-              class="selected-images"
-              role="list"
-              aria-label="Selected images"></div>
-          </div>
-
+          <!-- Image Minimizer Tab -->
           <div
-            class="settings-section"
-            id="settingsSection"
-            style="display: none">
-            <div class="setting-group">
-              <label for="ratioSlider"
-                >Size Ratio:
-                <span id="ratioValue" aria-live="polite">100%</span></label
-              >
-              <input
-                type="range"
-                id="ratioSlider"
-                min="10"
-                max="100"
-                value="100"
-                class="slider"
-                aria-label="Image size ratio"
-                aria-valuemin="10"
-                aria-valuemax="100"
-                aria-valuenow="100" />
-            </div>
-
-            <div class="setting-group">
-              <label for="qualitySlider"
-                >Quality:
-                <span id="qualityValue" aria-live="polite">85</span></label
-              >
-              <input
-                type="range"
-                id="qualitySlider"
-                min="50"
-                max="100"
-                value="85"
-                class="slider"
-                aria-label="Image quality"
-                aria-valuemin="50"
-                aria-valuemax="100"
-                aria-valuenow="85" />
-            </div>
-
-            <button
-              id="processBtn"
-              class="btn btn-process"
-              aria-label="Process selected images">
-              <span class="btn-icon" aria-hidden="true">⚡</span>
-              Process Images
-            </button>
-          </div>
-
-          <div
-            class="progress-section"
-            id="progressSection"
-            style="display: none">
-            <div class="progress-bar">
-              <div class="progress-fill" id="progressFill"></div>
-            </div>
-            <p class="progress-text" id="progressText">Processing...</p>
-          </div>
-
-          <div
-            class="results-section"
-            id="resultsSection"
-            style="display: none">
-            <div class="results-info">
-              <h2>Processing Complete!</h2>
-              <p id="resultsSummary"></p>
-            </div>
-
-            <div class="action-buttons">
-              <button
-                id="saveBtn"
-                class="btn btn-success"
-                aria-label="Save processed images to folder">
-                <span class="btn-icon" aria-hidden="true">💾</span>
-                Save to Folder
-              </button>
-              <button
-                id="replaceBtn"
-                class="btn btn-warning"
-                aria-label="Replace original images with processed versions">
-                <span class="btn-icon" aria-hidden="true">🔄</span>
-                Replace Originals
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Video Minimizer Tab -->
-        <div
-          class="tab-content"
-          id="videoTab"
-          role="tabpanel"
-          aria-labelledby="videoTabBtn">
-          <div class="feature-section">
-            <div
-              class="drop-zone"
-              id="videoDropZone"
-              role="button"
-              tabindex="0"
-              aria-label="Drop videos here or click to select">
-              <button
-                id="selectVideosBtn"
-                class="btn btn-primary"
-                aria-label="Select videos to minimize">
-                <span class="btn-icon" aria-hidden="true">📁</span>
-                Select Videos
-              </button>
-              <p class="drop-zone-text">or drag and drop videos here</p>
-            </div>
-
-            <div
-              id="selectedVideos"
-              class="selected-images"
-              role="list"
-              aria-label="Selected videos"></div>
-          </div>
-
-          <div
-            class="settings-section"
-            id="videoSettingsSection"
-            style="display: none">
-            <div class="setting-group">
-              <label for="videoRatioSlider"
-                >Size Ratio:
-                <span id="videoRatioValue" aria-live="polite">100%</span></label
-              >
-              <input
-                type="range"
-                id="videoRatioSlider"
-                min="10"
-                max="100"
-                value="100"
-                class="slider"
-                aria-label="Video size ratio"
-                aria-valuemin="10"
-                aria-valuemax="100"
-                aria-valuenow="100" />
-            </div>
-
-            <div class="setting-group">
-              <label for="videoQualitySlider"
-                >Quality:
-                <span id="videoQualityValue" aria-live="polite">85</span></label
-              >
-              <input
-                type="range"
-                id="videoQualitySlider"
-                min="50"
-                max="100"
-                value="85"
-                class="slider"
-                aria-label="Video quality"
-                aria-valuemin="50"
-                aria-valuemax="100"
-                aria-valuenow="85" />
-            </div>
-
-            <p class="setting-hint">
-              Output is H.264 MP4. A screen recording usually shrinks a lot even at 100% size.
-            </p>
-
-            <button
-              id="videoProcessBtn"
-              class="btn btn-process"
-              aria-label="Process selected videos">
-              <span class="btn-icon" aria-hidden="true">⚡</span>
-              Process Videos
-            </button>
-          </div>
-
-          <div
-            class="progress-section"
-            id="videoProgressSection"
-            style="display: none">
-            <div class="progress-bar">
-              <div class="progress-fill" id="videoProgressFill"></div>
-            </div>
-            <p class="progress-text" id="videoProgressText">Processing...</p>
-          </div>
-
-          <div
-            class="results-section"
-            id="videoResultsSection"
-            style="display: none">
-            <div class="results-info">
-              <h2>Processing Complete!</h2>
-              <p id="videoResultsSummary"></p>
-            </div>
-
-            <div class="action-buttons">
-              <button
-                id="videoSaveBtn"
-                class="btn btn-success"
-                aria-label="Save processed videos to folder">
-                <span class="btn-icon" aria-hidden="true">💾</span>
-                Save to Folder
-              </button>
-              <button
-                id="videoReplaceBtn"
-                class="btn btn-warning"
-                aria-label="Replace original videos with processed versions">
-                <span class="btn-icon" aria-hidden="true">🔄</span>
-                Replace Originals
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Screenshot Capture Tab -->
-        <div
-          class="tab-content"
-          id="screenshotTab"
-          role="tabpanel"
-          aria-labelledby="screenshotTabBtn">
-          <div class="screenshot-container">
-            <!-- Unified Capture Settings Section -->
-            <div class="screenshot-section" id="sharedConfigSection">
-              <h2 class="section-title">Capture Settings</h2>
-
-              <!-- Capture mode + size -->
-              <div class="form-group">
-                <label>Capture Mode</label>
-                <div class="form-row">
-                  <div class="form-checkbox">
-                    <input type="radio" name="sharedCaptureMode" id="sharedCaptureModeCustom" value="custom" checked />
-                    <label for="sharedCaptureModeCustom">Custom Size</label>
-                  </div>
-                  <div class="form-checkbox">
-                    <input type="radio" name="sharedCaptureMode" id="sharedCaptureModePresets" value="presets" />
-                    <label for="sharedCaptureModePresets">Preset Sizes</label>
-                  </div>
-                </div>
+            class="tab-content active"
+            id="minimizerTab"
+            role="tabpanel"
+            aria-labelledby="minimizerTabBtn">
+            <div class="feature-section">
+              <div
+                class="drop-zone"
+                id="dropZone"
+                role="button"
+                tabindex="0"
+                aria-label="Drop images here or click to select">
+                <button
+                  id="selectImagesBtn"
+                  class="btn btn-primary"
+                  aria-label="Select images to minimize">
+                  <span class="btn-icon" aria-hidden="true">📁</span>
+                  Select Images
+                </button>
+                <p class="drop-zone-text">or drag and drop images here</p>
               </div>
 
-              <div id="sharedCustomSizeGroup" class="form-group">
-                <div class="form-row">
-                  <div class="form-group">
-                    <label for="sharedWidth">Width (px)</label>
-                    <input
-                      type="number"
-                      id="sharedWidth"
-                      class="form-input"
-                      value="1200"
-                      min="100"
-                      max="4000" />
-                  </div>
-                  <div class="form-group">
-                    <label for="sharedHeight">Height (px)</label>
-                    <input
-                      type="number"
-                      id="sharedHeight"
-                      class="form-input"
-                      value="630"
-                      min="100"
-                      max="4000" />
-                  </div>
-                </div>
-              </div>
+              <div
+                id="selectedImages"
+                class="selected-images"
+                role="list"
+                aria-label="Selected images"></div>
+            </div>
 
-              <div id="sharedPresetSizeGroup" class="form-group" style="display: none;">
-                <label>Select Screen Sizes</label>
-                <div class="preset-checkboxes">
-                  <div class="form-checkbox">
-                    <input type="checkbox" id="sharedPresetMobile" value="mobile" />
-                    <label for="sharedPresetMobile">Mobile (375×667)</label>
-                  </div>
-                  <div class="form-checkbox">
-                    <input type="checkbox" id="sharedPresetTablet" value="tablet" />
-                    <label for="sharedPresetTablet">Tablet (768×1024)</label>
-                  </div>
-                  <div class="form-checkbox">
-                    <input type="checkbox" id="sharedPresetLaptop" value="laptop" />
-                    <label for="sharedPresetLaptop">Laptop (1366×768)</label>
-                  </div>
-                  <div class="form-checkbox">
-                    <input type="checkbox" id="sharedPresetDesktop" value="desktop" />
-                    <label for="sharedPresetDesktop">Desktop (1920×1080)</label>
-                  </div>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="sharedExtraWait">Extra Wait (ms)</label>
+            <div
+              class="settings-section"
+              id="settingsSection"
+              style="display: none">
+              <div class="setting-group">
+                <label for="ratioSlider"
+                  >Size Ratio:
+                  <span id="ratioValue" aria-live="polite">100%</span></label
+                >
                 <input
-                  type="number"
-                  id="sharedExtraWait"
-                  class="form-input"
-                  value="0"
-                  min="0"
-                  max="10000" />
+                  type="range"
+                  id="ratioSlider"
+                  min="10"
+                  max="100"
+                  value="100"
+                  class="slider"
+                  aria-label="Image size ratio"
+                  aria-valuemin="10"
+                  aria-valuemax="100"
+                  aria-valuenow="100" />
               </div>
 
-              <div class="form-row">
-                <div class="form-checkbox">
-                  <input type="checkbox" id="sharedFullPage" />
-                  <label for="sharedFullPage">Full Page</label>
-                </div>
+              <div class="setting-group">
+                <label for="qualitySlider"
+                  >Quality:
+                  <span id="qualityValue" aria-live="polite">85</span></label
+                >
+                <input
+                  type="range"
+                  id="qualitySlider"
+                  min="50"
+                  max="100"
+                  value="85"
+                  class="slider"
+                  aria-label="Image quality"
+                  aria-valuemin="50"
+                  aria-valuemax="100"
+                  aria-valuenow="85" />
               </div>
 
-              <!-- URLs + URL sets as part of settings -->
-              <div class="form-group">
-                <label for="batchUrls">URLs (one per line)</label>
-                <textarea
-                  id="batchUrls"
-                  class="form-input form-textarea"
-                  rows="6"
-                  placeholder="https://example.com&#10;https://google.com&#10;https://github.com"></textarea>
-              </div>
-
-              <div class="form-group url-sets-group">
-                <label>Saved URL sets</label>
-                <div class="form-row" style="gap: 0.5rem; align-items: center;">
-                  <button type="button" id="saveUrlSetBtn" class="btn btn-success" disabled title="Save current URLs as a named set">
-                    <span class="btn-icon">💾</span> Save as set
-                  </button>
-                  <select id="loadUrlSetSelect" class="form-input" style="flex: 1; min-width: 0;" title="Load a saved URL set">
-                    <option value="">— Load a set —</option>
-                  </select>
-                </div>
-                <ul id="savedUrlSetsList" class="saved-url-sets-list" aria-label="Saved URL sets"></ul>
-              </div>
-
-              <button id="captureBatchBtn" class="btn btn-primary">
-                <span class="btn-icon">📸</span>
-                <span id="captureBatchBtnText">Capture</span>
+              <button
+                id="processBtn"
+                class="btn btn-process"
+                aria-label="Process selected images">
+                <span class="btn-icon" aria-hidden="true">⚡</span>
+                Process Images
               </button>
             </div>
 
-            <!-- Results Section -->
-            <div class="screenshot-section" id="batchCaptureSection">
-              <h2 class="section-title">Results</h2>
-              <div
-                id="batchResults"
-                class="batch-results"
-                style="display: none">
-                <div class="batch-results-header">
-                  <h3 id="batchResultsTitle">Results</h3>
-                  <button type="button" id="batchDownloadZipBtn" class="btn btn-success batch-download-zip-btn" style="display: none;">
-                    <span class="btn-icon">📦</span> Download all as ZIP
-                  </button>
-                </div>
-                <div id="batchResultsGrid" class="batch-results-grid"></div>
+            <div
+              class="progress-section"
+              id="progressSection"
+              style="display: none">
+              <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
               </div>
-              <div
-                id="batchResultsPlaceholder"
-                class="screenshot-preview-placeholder">
-                <div class="placeholder-content">
-                  <span class="placeholder-icon">📋</span>
-                  <p>Batch capture results will appear here</p>
-                </div>
+              <p class="progress-text" id="progressText">Processing...</p>
+            </div>
+
+            <div
+              class="results-section"
+              id="resultsSection"
+              style="display: none">
+              <div class="results-info">
+                <h2>Processing Complete!</h2>
+                <p id="resultsSummary"></p>
+              </div>
+
+              <div class="action-buttons">
+                <button
+                  id="saveBtn"
+                  class="btn btn-success"
+                  aria-label="Save processed images to folder">
+                  <span class="btn-icon" aria-hidden="true">💾</span>
+                  Save to Folder
+                </button>
+                <button
+                  id="replaceBtn"
+                  class="btn btn-warning"
+                  aria-label="Replace original images with processed versions">
+                  <span class="btn-icon" aria-hidden="true">🔄</span>
+                  Replace Originals
+                </button>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Password Generator -->
-        <div
-          class="tab-content"
-          id="passwordTab"
-          role="tabpanel"
-          aria-labelledby="passwordTabBtn">
-          <div class="password-panel">
-            <div class="password-panel-visual" aria-hidden="true">
-              <svg
-                class="password-castle-illustration"
-                viewBox="0 0 200 180"
-                xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="pwdSky" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#7ec8ff" />
-                    <stop offset="100%" stop-color="#b8e0ff" />
-                  </linearGradient>
-                  <linearGradient id="pwdHill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#5cb85c" />
-                    <stop offset="100%" stop-color="#3d8b3d" />
-                  </linearGradient>
-                </defs>
-                <rect width="200" height="180" fill="url(#pwdSky)" rx="12" />
-                <ellipse cx="100" cy="165" rx="95" ry="28" fill="url(#pwdHill)" />
-                <path
-                  d="M55 130 L55 85 L65 85 L65 70 L75 70 L75 85 L85 85 L85 55 L95 45 L105 45 L115 55 L115 85 L125 85 L125 70 L135 70 L135 85 L145 85 L145 130 Z"
-                  fill="#9ca3af"
-                  stroke="#6b7280"
-                  stroke-width="1.5" />
-                <rect x="88" y="95" width="24" height="35" fill="#4b5563" rx="2" />
-                <rect x="60" y="100" width="14" height="14" fill="#e5e7eb" rx="1" />
-                <rect x="126" y="100" width="14" height="14" fill="#e5e7eb" rx="1" />
-                <path d="M95 45 L100 38 L105 45" fill="#d1d5db" />
-              </svg>
+          <!-- Video Minimizer Tab -->
+          <div
+            class="tab-content"
+            id="videoTab"
+            role="tabpanel"
+            aria-labelledby="videoTabBtn">
+            <div class="feature-section">
+              <div
+                class="drop-zone"
+                id="videoDropZone"
+                role="button"
+                tabindex="0"
+                aria-label="Drop videos here or click to select">
+                <button
+                  id="selectVideosBtn"
+                  class="btn btn-primary"
+                  aria-label="Select videos to minimize">
+                  <span class="btn-icon" aria-hidden="true">📁</span>
+                  Select Videos
+                </button>
+                <p class="drop-zone-text">or drag and drop videos here</p>
+              </div>
+
+              <div
+                id="selectedVideos"
+                class="selected-images"
+                role="list"
+                aria-label="Selected videos"></div>
             </div>
-            <div class="password-panel-controls">
-              <h2 class="password-panel-title">Random Password Generator</h2>
-              <p class="password-panel-subtitle">
-                Instantly create strong and secure passwords to keep your account safe online.
+
+            <div
+              class="settings-section"
+              id="videoSettingsSection"
+              style="display: none">
+              <div class="setting-group">
+                <label for="videoRatioSlider"
+                  >Size Ratio:
+                  <span id="videoRatioValue" aria-live="polite"
+                    >100%</span
+                  ></label
+                >
+                <input
+                  type="range"
+                  id="videoRatioSlider"
+                  min="10"
+                  max="100"
+                  value="100"
+                  class="slider"
+                  aria-label="Video size ratio"
+                  aria-valuemin="10"
+                  aria-valuemax="100"
+                  aria-valuenow="100" />
+              </div>
+
+              <div class="setting-group">
+                <label for="videoQualitySlider"
+                  >Quality:
+                  <span id="videoQualityValue" aria-live="polite"
+                    >85</span
+                  ></label
+                >
+                <input
+                  type="range"
+                  id="videoQualitySlider"
+                  min="50"
+                  max="100"
+                  value="85"
+                  class="slider"
+                  aria-label="Video quality"
+                  aria-valuemin="50"
+                  aria-valuemax="100"
+                  aria-valuenow="85" />
+              </div>
+
+              <p class="setting-hint">
+                Output is H.264 MP4. A screen recording usually shrinks a lot
+                even at 100% size.
               </p>
 
-              <div class="password-output-row">
-                <div class="password-field-wrap">
-                  <input
-                    type="text"
-                    id="generatedPassword"
-                    class="password-field-input"
-                    readonly
-                    autocomplete="off"
-                    spellcheck="false"
-                    aria-label="Generated password" />
-                  <span
-                    class="password-strength-badge"
-                    id="passwordStrengthBadge"
-                    data-variant="very-strong">Very strong</span>
-                  <button
-                    type="button"
-                    class="password-regenerate-btn"
-                    id="regeneratePasswordBtn"
-                    aria-label="Generate new password"
-                    title="Regenerate">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <path d="M23 4v6h-6" />
-                      <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-                    </svg>
-                  </button>
+              <button
+                id="videoProcessBtn"
+                class="btn btn-process"
+                aria-label="Process selected videos">
+                <span class="btn-icon" aria-hidden="true">⚡</span>
+                Process Videos
+              </button>
+            </div>
+
+            <div
+              class="progress-section"
+              id="videoProgressSection"
+              style="display: none">
+              <div class="progress-bar">
+                <div class="progress-fill" id="videoProgressFill"></div>
+              </div>
+              <p class="progress-text" id="videoProgressText">Processing...</p>
+            </div>
+
+            <div
+              class="results-section"
+              id="videoResultsSection"
+              style="display: none">
+              <div class="results-info">
+                <h2>Processing Complete!</h2>
+                <p id="videoResultsSummary"></p>
+              </div>
+
+              <div class="action-buttons">
+                <button
+                  id="videoSaveBtn"
+                  class="btn btn-success"
+                  aria-label="Save processed videos to folder">
+                  <span class="btn-icon" aria-hidden="true">💾</span>
+                  Save to Folder
+                </button>
+                <button
+                  id="videoReplaceBtn"
+                  class="btn btn-warning"
+                  aria-label="Replace original videos with processed versions">
+                  <span class="btn-icon" aria-hidden="true">🔄</span>
+                  Replace Originals
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transcript Tab -->
+          <div
+            class="tab-content"
+            id="transcriptTab"
+            role="tabpanel"
+            aria-labelledby="transcriptTabBtn">
+            <div class="feature-section">
+              <div
+                class="drop-zone"
+                id="transcriptDropZone"
+                role="button"
+                tabindex="0"
+                aria-label="Drop a meeting recording here or click to select">
+                <button
+                  id="selectTranscriptBtn"
+                  class="btn btn-primary"
+                  aria-label="Select a file to transcribe">
+                  <span class="btn-icon" aria-hidden="true">📁</span>
+                  Select Recording
+                </button>
+                <p class="drop-zone-text">or drag and drop one file here</p>
+                <p class="setting-hint">
+                  Video or audio: MP4, MOV, M4V, WebM, MKV, AVI, MP3, M4A, WAV.
+                  One file at a time.
+                </p>
+              </div>
+
+              <div
+                id="selectedTranscript"
+                class="selected-images"
+                role="list"
+                aria-label="Selected recording"></div>
+            </div>
+
+            <div
+              class="settings-section"
+              id="transcriptActionsSection"
+              style="display: none">
+              <p class="setting-hint">
+                Uses the app’s bundled ffmpeg, then local mlx-whisper
+                (<code>~/.venvs/mlx-whisper</code>, Vietnamese). Nothing is
+                uploaded.
+              </p>
+              <button
+                id="transcriptRunBtn"
+                class="btn btn-process"
+                aria-label="Transcribe selected recording">
+                <span class="btn-icon" aria-hidden="true">⚡</span>
+                Transcribe
+              </button>
+            </div>
+
+            <div
+              class="progress-section"
+              id="transcriptProgressSection"
+              style="display: none">
+              <div class="progress-bar">
+                <div class="progress-fill" id="transcriptProgressFill"></div>
+              </div>
+              <p class="progress-text" id="transcriptProgressText">
+                Processing...
+              </p>
+            </div>
+
+            <div
+              class="results-section"
+              id="transcriptResultsSection"
+              style="display: none">
+              <div class="results-info">
+                <h2>Transcript</h2>
+                <pre
+                  id="transcriptPlainText"
+                  class="transcript-plain-text"
+                  aria-live="polite"></pre>
+              </div>
+
+              <div class="action-buttons">
+                <button
+                  id="transcriptSaveBtn"
+                  class="btn btn-success"
+                  aria-label="Save transcript as SRT to a folder">
+                  <span class="btn-icon" aria-hidden="true">💾</span>
+                  Save .srt
+                </button>
+                <button
+                  id="transcriptClearBtn"
+                  class="btn btn-secondary"
+                  aria-label="Clear transcript and start over">
+                  <span class="btn-icon" aria-hidden="true">↺</span>
+                  Clear
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Screenshot Capture Tab -->
+          <div
+            class="tab-content"
+            id="screenshotTab"
+            role="tabpanel"
+            aria-labelledby="screenshotTabBtn">
+            <div class="screenshot-container">
+              <!-- Unified Capture Settings Section -->
+              <div class="screenshot-section" id="sharedConfigSection">
+                <h2 class="section-title">Capture Settings</h2>
+
+                <!-- Capture mode + size -->
+                <div class="form-group">
+                  <label>Capture Mode</label>
+                  <div class="form-row">
+                    <div class="form-checkbox">
+                      <input
+                        type="radio"
+                        name="sharedCaptureMode"
+                        id="sharedCaptureModeCustom"
+                        value="custom"
+                        checked />
+                      <label for="sharedCaptureModeCustom">Custom Size</label>
+                    </div>
+                    <div class="form-checkbox">
+                      <input
+                        type="radio"
+                        name="sharedCaptureMode"
+                        id="sharedCaptureModePresets"
+                        value="presets" />
+                      <label for="sharedCaptureModePresets">Preset Sizes</label>
+                    </div>
+                  </div>
                 </div>
-                <button type="button" class="password-copy-btn" id="copyPasswordBtn">
-                  Copy
+
+                <div id="sharedCustomSizeGroup" class="form-group">
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="sharedWidth">Width (px)</label>
+                      <input
+                        type="number"
+                        id="sharedWidth"
+                        class="form-input"
+                        value="1200"
+                        min="100"
+                        max="4000" />
+                    </div>
+                    <div class="form-group">
+                      <label for="sharedHeight">Height (px)</label>
+                      <input
+                        type="number"
+                        id="sharedHeight"
+                        class="form-input"
+                        value="630"
+                        min="100"
+                        max="4000" />
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  id="sharedPresetSizeGroup"
+                  class="form-group"
+                  style="display: none">
+                  <label>Select Screen Sizes</label>
+                  <div class="preset-checkboxes">
+                    <div class="form-checkbox">
+                      <input
+                        type="checkbox"
+                        id="sharedPresetMobile"
+                        value="mobile" />
+                      <label for="sharedPresetMobile">Mobile (375×667)</label>
+                    </div>
+                    <div class="form-checkbox">
+                      <input
+                        type="checkbox"
+                        id="sharedPresetTablet"
+                        value="tablet" />
+                      <label for="sharedPresetTablet">Tablet (768×1024)</label>
+                    </div>
+                    <div class="form-checkbox">
+                      <input
+                        type="checkbox"
+                        id="sharedPresetLaptop"
+                        value="laptop" />
+                      <label for="sharedPresetLaptop">Laptop (1366×768)</label>
+                    </div>
+                    <div class="form-checkbox">
+                      <input
+                        type="checkbox"
+                        id="sharedPresetDesktop"
+                        value="desktop" />
+                      <label for="sharedPresetDesktop"
+                        >Desktop (1920×1080)</label
+                      >
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="sharedExtraWait">Extra Wait (ms)</label>
+                  <input
+                    type="number"
+                    id="sharedExtraWait"
+                    class="form-input"
+                    value="0"
+                    min="0"
+                    max="10000" />
+                </div>
+
+                <div class="form-row">
+                  <div class="form-checkbox">
+                    <input type="checkbox" id="sharedFullPage" />
+                    <label for="sharedFullPage">Full Page</label>
+                  </div>
+                </div>
+
+                <!-- URLs + URL sets as part of settings -->
+                <div class="form-group">
+                  <label for="batchUrls">URLs (one per line)</label>
+                  <textarea
+                    id="batchUrls"
+                    class="form-input form-textarea"
+                    rows="6"
+                    placeholder="https://example.com&#10;https://google.com&#10;https://github.com"></textarea>
+                </div>
+
+                <div class="form-group url-sets-group">
+                  <label>Saved URL sets</label>
+                  <div
+                    class="form-row"
+                    style="gap: 0.5rem; align-items: center">
+                    <button
+                      type="button"
+                      id="saveUrlSetBtn"
+                      class="btn btn-success"
+                      disabled
+                      title="Save current URLs as a named set">
+                      <span class="btn-icon">💾</span> Save as set
+                    </button>
+                    <select
+                      id="loadUrlSetSelect"
+                      class="form-input"
+                      style="flex: 1; min-width: 0"
+                      title="Load a saved URL set">
+                      <option value="">— Load a set —</option>
+                    </select>
+                  </div>
+                  <ul
+                    id="savedUrlSetsList"
+                    class="saved-url-sets-list"
+                    aria-label="Saved URL sets"></ul>
+                </div>
+
+                <button id="captureBatchBtn" class="btn btn-primary">
+                  <span class="btn-icon">📸</span>
+                  <span id="captureBatchBtnText">Capture</span>
                 </button>
               </div>
 
-              <div class="password-length-block">
-                <label class="password-length-label" for="passwordLengthSlider">
-                  Password length: <strong id="passwordLengthValue">16</strong>
-                </label>
-                <div class="password-length-controls">
-                  <button
-                    type="button"
-                    class="password-step-btn"
-                    id="passwordLengthMinus"
-                    aria-label="Decrease length">−</button>
-                  <div class="password-range-wrap">
-                    <input
-                      type="range"
-                      id="passwordLengthSlider"
-                      class="password-length-slider"
-                      min="8"
-                      max="64"
-                      value="16"
-                      aria-valuemin="8"
-                      aria-valuemax="64"
-                      aria-valuenow="16"
-                      aria-label="Password length" />
+              <!-- Results Section -->
+              <div class="screenshot-section" id="batchCaptureSection">
+                <h2 class="section-title">Results</h2>
+                <div
+                  id="batchResults"
+                  class="batch-results"
+                  style="display: none">
+                  <div class="batch-results-header">
+                    <h3 id="batchResultsTitle">Results</h3>
+                    <button
+                      type="button"
+                      id="batchDownloadZipBtn"
+                      class="btn btn-success batch-download-zip-btn"
+                      style="display: none">
+                      <span class="btn-icon">📦</span> Download all as ZIP
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    class="password-step-btn"
-                    id="passwordLengthPlus"
-                    aria-label="Increase length">+</button>
+                  <div id="batchResultsGrid" class="batch-results-grid"></div>
                 </div>
-              </div>
-
-              <div class="password-chars-block">
-                <span class="password-chars-label">Characters used:</span>
-                <div class="password-char-toggles" role="group" aria-label="Character sets">
-                  <label class="pwd-toggle">
-                    <input type="checkbox" id="pwdUpper" checked />
-                    <span class="pwd-toggle-box" aria-hidden="true"></span>
-                    <span class="pwd-toggle-text">ABC</span>
-                  </label>
-                  <label class="pwd-toggle">
-                    <input type="checkbox" id="pwdLower" checked />
-                    <span class="pwd-toggle-box" aria-hidden="true"></span>
-                    <span class="pwd-toggle-text">abc</span>
-                  </label>
-                  <label class="pwd-toggle">
-                    <input type="checkbox" id="pwdNumbers" checked />
-                    <span class="pwd-toggle-box" aria-hidden="true"></span>
-                    <span class="pwd-toggle-text">123</span>
-                  </label>
-                  <label class="pwd-toggle">
-                    <input type="checkbox" id="pwdSymbols" />
-                    <span class="pwd-toggle-box" aria-hidden="true"></span>
-                    <span class="pwd-toggle-text">#$&amp;</span>
-                  </label>
+                <div
+                  id="batchResultsPlaceholder"
+                  class="screenshot-preview-placeholder">
+                  <div class="placeholder-content">
+                    <span class="placeholder-icon">📋</span>
+                    <p>Batch capture results will appear here</p>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-      </main>
+          <!-- Password Generator -->
+          <div
+            class="tab-content"
+            id="passwordTab"
+            role="tabpanel"
+            aria-labelledby="passwordTabBtn">
+            <div class="password-panel">
+              <div class="password-panel-visual" aria-hidden="true">
+                <svg
+                  class="password-castle-illustration"
+                  viewBox="0 0 200 180"
+                  xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="pwdSky" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#7ec8ff" />
+                      <stop offset="100%" stop-color="#b8e0ff" />
+                    </linearGradient>
+                    <linearGradient id="pwdHill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#5cb85c" />
+                      <stop offset="100%" stop-color="#3d8b3d" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="200" height="180" fill="url(#pwdSky)" rx="12" />
+                  <ellipse
+                    cx="100"
+                    cy="165"
+                    rx="95"
+                    ry="28"
+                    fill="url(#pwdHill)" />
+                  <path
+                    d="M55 130 L55 85 L65 85 L65 70 L75 70 L75 85 L85 85 L85 55 L95 45 L105 45 L115 55 L115 85 L125 85 L125 70 L135 70 L135 85 L145 85 L145 130 Z"
+                    fill="#9ca3af"
+                    stroke="#6b7280"
+                    stroke-width="1.5" />
+                  <rect
+                    x="88"
+                    y="95"
+                    width="24"
+                    height="35"
+                    fill="#4b5563"
+                    rx="2" />
+                  <rect
+                    x="60"
+                    y="100"
+                    width="14"
+                    height="14"
+                    fill="#e5e7eb"
+                    rx="1" />
+                  <rect
+                    x="126"
+                    y="100"
+                    width="14"
+                    height="14"
+                    fill="#e5e7eb"
+                    rx="1" />
+                  <path d="M95 45 L100 38 L105 45" fill="#d1d5db" />
+                </svg>
+              </div>
+              <div class="password-panel-controls">
+                <h2 class="password-panel-title">Random Password Generator</h2>
+                <p class="password-panel-subtitle">
+                  Instantly create strong and secure passwords to keep your
+                  account safe online.
+                </p>
+
+                <div class="password-output-row">
+                  <div class="password-field-wrap">
+                    <input
+                      type="text"
+                      id="generatedPassword"
+                      class="password-field-input"
+                      readonly
+                      autocomplete="off"
+                      spellcheck="false"
+                      aria-label="Generated password" />
+                    <span
+                      class="password-strength-badge"
+                      id="passwordStrengthBadge"
+                      data-variant="very-strong"
+                      >Very strong</span
+                    >
+                    <button
+                      type="button"
+                      class="password-regenerate-btn"
+                      id="regeneratePasswordBtn"
+                      aria-label="Generate new password"
+                      title="Regenerate">
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        aria-hidden="true">
+                        <path d="M23 4v6h-6" />
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                      </svg>
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    class="password-copy-btn"
+                    id="copyPasswordBtn">
+                    Copy
+                  </button>
+                </div>
+
+                <div class="password-length-block">
+                  <label
+                    class="password-length-label"
+                    for="passwordLengthSlider">
+                    Password length:
+                    <strong id="passwordLengthValue">16</strong>
+                  </label>
+                  <div class="password-length-controls">
+                    <button
+                      type="button"
+                      class="password-step-btn"
+                      id="passwordLengthMinus"
+                      aria-label="Decrease length">
+                      −
+                    </button>
+                    <div class="password-range-wrap">
+                      <input
+                        type="range"
+                        id="passwordLengthSlider"
+                        class="password-length-slider"
+                        min="8"
+                        max="64"
+                        value="16"
+                        aria-valuemin="8"
+                        aria-valuemax="64"
+                        aria-valuenow="16"
+                        aria-label="Password length" />
+                    </div>
+                    <button
+                      type="button"
+                      class="password-step-btn"
+                      id="passwordLengthPlus"
+                      aria-label="Increase length">
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <div class="password-chars-block">
+                  <span class="password-chars-label">Characters used:</span>
+                  <div
+                    class="password-char-toggles"
+                    role="group"
+                    aria-label="Character sets">
+                    <label class="pwd-toggle">
+                      <input type="checkbox" id="pwdUpper" checked />
+                      <span class="pwd-toggle-box" aria-hidden="true"></span>
+                      <span class="pwd-toggle-text">ABC</span>
+                    </label>
+                    <label class="pwd-toggle">
+                      <input type="checkbox" id="pwdLower" checked />
+                      <span class="pwd-toggle-box" aria-hidden="true"></span>
+                      <span class="pwd-toggle-text">abc</span>
+                    </label>
+                    <label class="pwd-toggle">
+                      <input type="checkbox" id="pwdNumbers" checked />
+                      <span class="pwd-toggle-box" aria-hidden="true"></span>
+                      <span class="pwd-toggle-text">123</span>
+                    </label>
+                    <label class="pwd-toggle">
+                      <input type="checkbox" id="pwdSymbols" />
+                      <span class="pwd-toggle-box" aria-hidden="true"></span>
+                      <span class="pwd-toggle-text">#$&amp;</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
       </div>
     </div>
 
@@ -605,6 +812,7 @@
 
     <script src="renderer.js"></script>
     <script src="video.js"></script>
+    <script src="transcript.js"></script>
     <script src="screenshot.js"></script>
     <script src="password-generator.js"></script>
   </body>

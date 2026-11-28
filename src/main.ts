@@ -16,6 +16,11 @@ import {
   resolveFfmpegPath,
   saveProcessedVideos
 } from './video-service';
+import {
+  TRANSCRIPT_MEDIA_EXTENSIONS,
+  saveTranscriptSrt,
+  transcribeMedia
+} from './transcript-service';
 
 const store = new Store<{
   urlCapture?: {
@@ -264,6 +269,49 @@ ipcMain.handle('get-video-preview', async (_event, videoPath: string) => {
     return null;
   }
 });
+
+ipcMain.handle('select-transcript-media', async () => {
+  if (!mainWindow) return null;
+
+  const result = await dialog.showOpenDialog(mainWindow, {
+    properties: ['openFile'],
+    filters: [
+      {
+        name: 'Media',
+        extensions: TRANSCRIPT_MEDIA_EXTENSIONS
+      }
+    ]
+  });
+
+  if (result.canceled || result.filePaths.length === 0) return null;
+  return result.filePaths[0];
+});
+
+ipcMain.handle(
+  'transcribe-media',
+  async (event, { mediaPath }: { mediaPath: string }) => {
+    return transcribeMedia({
+      inputPath: mediaPath,
+      onProgress: (step) => {
+        event.sender.send('transcript-progress', { step });
+      }
+    });
+  }
+);
+
+ipcMain.handle(
+  'save-transcript-srt',
+  async (
+    _event,
+    {
+      srt,
+      originalPath,
+      saveFolder
+    }: { srt: string; originalPath: string; saveFolder: string }
+  ) => {
+    return saveTranscriptSrt({ srt, originalPath, saveFolder });
+  }
+);
 
 ipcMain.handle('replace-images', async (event, { processedImages }) => {
   const replacedPaths = [];

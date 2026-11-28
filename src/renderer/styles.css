@@ -33,14 +33,92 @@ body {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  padding: 2rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  overflow: hidden;
+}
+
+.app-shell {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.sidebar {
+  flex: 0 0 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
   overflow-y: auto;
+}
+
+.sidebar-nav-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  font: inherit;
+}
+
+.sidebar-nav-item:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.sidebar-nav-item.active {
+  background: var(--bg-tertiary);
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+}
+
+.sidebar-nav-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.sidebar-nav-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+
+.sidebar-nav-desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.25;
+}
+
+.sidebar-nav-item.active .sidebar-nav-desc {
+  color: var(--text-secondary);
+}
+
+.workspace-main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding-right: 0.25rem;
 }
 
 .app-header {
   text-align: center;
-  margin-bottom: 3rem;
-  padding-top: 1rem;
+  margin-bottom: 1.25rem;
+  padding-top: 0.25rem;
+  flex-shrink: 0;
 }
 
 .app-title {
@@ -61,6 +139,7 @@ body {
 .app-main {
   flex: 1;
   width: 100%;
+  min-height: 0;
 }
 
 .feature-section {
@@ -261,6 +340,13 @@ body {
   font-size: 0.95rem;
 }
 
+.setting-hint {
+  margin: 0 0 1.25rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
 .slider {
   width: 100%;
   height: 8px;
@@ -358,6 +444,7 @@ body {
 .results-info p {
   color: var(--text-secondary);
   font-size: 0.95rem;
+  white-space: pre-line;
 }
 
 .action-buttons {
@@ -384,44 +471,11 @@ body {
   background: var(--accent-secondary);
 }
 
-/* Tabs */
-.tabs {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 2rem;
-  justify-content: center;
-  border-bottom: 2px solid var(--border-color);
-  padding-bottom: 0.5rem;
-}
-
-.tab-btn {
-  padding: 0.75rem 1.5rem;
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  font-size: 1rem;
-  font-weight: 500;
-  cursor: pointer;
-  border-radius: 8px 8px 0 0;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.tab-btn:hover {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-}
-
-.tab-btn.active {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  border-bottom: 2px solid var(--accent-primary);
-}
-
+/* Sidebar tab buttons (shared .tab-btn with minimizer/screenshot/password) */
 .tab-icon {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+  line-height: 1;
 }
 
 .tab-content {
@@ -430,6 +484,337 @@ body {
 
 .tab-content.active {
   display: block;
+}
+
+/* Password generator (light card, Avast-style) */
+.password-panel {
+  --pwd-blue: #0070ff;
+  --pwd-blue-soft: #e8f2ff;
+  --pwd-text: #111827;
+  --pwd-muted: #6b7280;
+  --pwd-border: #e5e7eb;
+  --pwd-green: #22c55e;
+  --pwd-amber: #f59e0b;
+  --pwd-red: #ef4444;
+
+  display: grid;
+  grid-template-columns: minmax(160px, 220px) 1fr;
+  gap: 1.75rem;
+  align-items: start;
+  background: #ffffff;
+  color: var(--pwd-text);
+  border-radius: 20px;
+  padding: 1.75rem 1.75rem 2rem;
+  border: 1px solid var(--pwd-border);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+  max-width: 900px;
+}
+
+.password-panel-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.password-castle-illustration {
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+  display: block;
+}
+
+.password-panel-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--pwd-text);
+  text-align: center;
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+.password-panel-subtitle {
+  font-size: 0.9rem;
+  color: var(--pwd-muted);
+  text-align: center;
+  margin: 0 0 1.5rem;
+  line-height: 1.45;
+  max-width: 36rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.password-output-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: stretch;
+  margin-bottom: 1.5rem;
+}
+
+.password-field-wrap {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #fff;
+  border: 1px solid var(--pwd-border);
+  border-radius: 999px;
+  padding: 0.35rem 0.35rem 0.35rem 1rem;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.password-field-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-family: ui-monospace, 'SF Mono', Menlo, Monaco, monospace;
+  font-size: 0.95rem;
+  color: var(--pwd-text);
+  outline: none;
+}
+
+.password-strength-badge {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.password-strength-badge[data-variant='very-strong'] {
+  background: var(--pwd-green);
+}
+
+.password-strength-badge[data-variant='strong'] {
+  background: #16a34a;
+}
+
+.password-strength-badge[data-variant='fair'] {
+  background: var(--pwd-amber);
+  color: #1f2937;
+}
+
+.password-strength-badge[data-variant='weak'] {
+  background: var(--pwd-red);
+}
+
+.password-strength-badge[data-variant='empty'] {
+  background: var(--pwd-muted);
+}
+
+.password-regenerate-btn {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: #f3f4f6;
+  color: var(--pwd-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.password-regenerate-btn:hover {
+  background: var(--pwd-blue-soft);
+  color: var(--pwd-blue);
+}
+
+.password-copy-btn {
+  flex-shrink: 0;
+  padding: 0 1.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--pwd-blue);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 112, 255, 0.35);
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.password-copy-btn:hover {
+  filter: brightness(1.05);
+}
+
+.password-copy-btn:active {
+  transform: scale(0.98);
+}
+
+.password-length-block {
+  margin-bottom: 1.5rem;
+}
+
+.password-length-label {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--pwd-muted);
+  margin-bottom: 0.65rem;
+}
+
+.password-length-label strong {
+  color: var(--pwd-text);
+  font-weight: 700;
+}
+
+.password-length-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.password-step-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--pwd-border);
+  background: #fff;
+  color: var(--pwd-text);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.password-step-btn:hover {
+  border-color: var(--pwd-blue);
+  background: var(--pwd-blue-soft);
+  color: var(--pwd-blue);
+}
+
+.password-range-wrap {
+  flex: 1;
+  min-width: 0;
+  --slider-pct: 50%;
+}
+
+.password-length-slider {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: linear-gradient(
+    to right,
+    var(--pwd-blue) 0%,
+    var(--pwd-blue) var(--slider-pct),
+    #e5e7eb var(--slider-pct),
+    #e5e7eb 100%
+  );
+  outline: none;
+}
+
+.password-length-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--pwd-blue);
+  box-shadow: 0 2px 8px rgba(0, 112, 255, 0.25);
+  cursor: pointer;
+}
+
+.password-length-slider::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--pwd-blue);
+  box-shadow: 0 2px 8px rgba(0, 112, 255, 0.25);
+  cursor: pointer;
+}
+
+.password-chars-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.password-chars-label {
+  font-size: 0.9rem;
+  color: var(--pwd-muted);
+}
+
+.password-char-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.pwd-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--pwd-text);
+}
+
+.pwd-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.pwd-toggle-box {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 2px solid #d1d5db;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.pwd-toggle input:checked + .pwd-toggle-box {
+  background: var(--pwd-blue);
+  border-color: var(--pwd-blue);
+}
+
+.pwd-toggle input:checked + .pwd-toggle-box::after {
+  content: '';
+  width: 5px;
+  height: 10px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-0.5px, -1px);
+}
+
+.pwd-toggle input:focus-visible + .pwd-toggle-box {
+  outline: 2px solid var(--pwd-blue);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .password-panel {
+    grid-template-columns: 1fr;
+    padding: 1.25rem;
+  }
+
+  .password-panel-visual {
+    order: -1;
+  }
+
+  .password-castle-illustration {
+    max-width: 160px;
+  }
 }
 
 /* Screenshot Styles */
@@ -1002,6 +1387,23 @@ body {
 
   .batch-results-grid {
     max-height: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    flex: 0 0 auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    max-height: none;
+  }
+
+  .sidebar-nav-item {
+    flex: 1 1 140px;
   }
 }
 

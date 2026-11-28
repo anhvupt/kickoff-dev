@@ -1,7 +1,13 @@
 import puppeteer, { Browser, Page, HTTPRequest } from 'puppeteer-core';
-import chromium from '@sparticuz/chromium';
 import * as path from 'path';
 import * as os from 'os';
+
+let chromium: any = null;
+try {
+  chromium = require('@sparticuz/chromium');
+} catch {
+  // Not available — expected in desktop builds
+}
 
 interface ScreenshotOptions {
   width?: number;
@@ -40,8 +46,7 @@ function getChromeExecutablePath(): string {
 }
 
 async function getBrowser(): Promise<Browser> {
-  if (isServerless()) {
-    // Create new browser for each request in serverless
+  if (isServerless() && chromium) {
     return await puppeteer.launch({
       args: chromium.args,
       defaultViewport: chromium.defaultViewport,

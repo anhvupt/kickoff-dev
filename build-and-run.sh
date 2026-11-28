@@ -11,7 +11,7 @@ if [ $? -eq 0 ]; then
     echo ""
     
     # Open the built app
-    open "dist/mac/Image Minimizer.app"
+    open "dist/mac-arm64/Image Minimizer.app"
     
     echo "App is now running independently!"
     echo "You can close this terminal/editor - the app will keep running."

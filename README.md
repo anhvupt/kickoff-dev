@@ -2,6 +2,27 @@
 
 A clean, cross-platform Electron app with image minimization and screenshot capture features, featuring a beautiful universe-themed UI.
 
+## Ready-to-run app (one command)
+
+To build a standalone app and run it in one step:
+
+```bash
+npm run app
+```
+
+This builds the macOS app and opens **Image Minimizer.app**. The app runs independently (no Node/npm or terminal needed). You can also use:
+
+```bash
+./build-and-run.sh
+```
+
+For a runnable installer (DMG) or development run:
+
+```bash
+npm run dist:mac   # then open dist/mac/Image Minimizer.app or the .dmg in dist/
+npm start          # run from source (dev)
+```
+
 ## Features
 
 ### Image Minimizer

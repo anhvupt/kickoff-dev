@@ -133,8 +133,10 @@ sharedCaptureModePresets.addEventListener('change', updateSharedConfigVisibility
 
 
 function showError(message) {
-  screenshotError.textContent = message;
-  screenshotError.style.display = 'block';
+  if (screenshotError) {
+    screenshotError.textContent = message;
+    screenshotError.style.display = 'block';
+  }
   showNotification('Screenshot Error', message, 'error');
 }
 

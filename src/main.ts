@@ -1,9 +1,4 @@
-import {
-  app,
-  BrowserWindow,
-  ipcMain,
-  dialog
-} from 'electron';
+import { app, BrowserWindow, ipcMain, dialog } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs/promises';
 import { createWriteStream } from 'fs';
@@ -11,6 +6,16 @@ import archiver from 'archiver';
 import Store from 'electron-store';
 import sharp from 'sharp';
 import { captureScreenshot, closeBrowser } from './screenshot-service';
+import {
+  VIDEO_EXTENSIONS,
+  compressVideo,
+  extractPoster,
+  prepareVideoSession,
+  probeDuration,
+  replaceProcessedVideos,
+  resolveFfmpegPath,
+  saveProcessedVideos
+} from './video-service';
 
 const store = new Store<{
   urlCapture?: {
@@ -18,27 +23,43 @@ const store = new Store<{
     defaultPresets?: string[];
     defaultWidth?: number;
     defaultHeight?: number;
-    savedUrlSets?: { id: string; name: string; urls: string[]; createdAt?: number }[];
+    savedUrlSets?: {
+      id: string;
+      name: string;
+      urls: string[];
+      createdAt?: number;
+    }[];
   };
 }>();
 
 let mainWindow: BrowserWindow | null = null;
 
+/** Base path for app resources: app dir when packaged, project root when dev */
+function getAppResourcePath(...segments: string[]): string {
+  const base = app.isPackaged ? app.getAppPath() : path.join(__dirname, '..');
+  return path.join(base, ...segments);
+}
+
 function createWindow() {
+  const preloadPath = app.isPackaged
+    ? path.join(app.getAppPath(), 'dist', 'preload.js')
+    : path.join(__dirname, 'preload.js');
+  const indexPath = getAppResourcePath('src', 'renderer', 'index.html');
+
   mainWindow = new BrowserWindow({
     width: 1000,
     height: 700,
     minWidth: 800,
     minHeight: 600,
     webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
+      preload: preloadPath,
       nodeIntegration: false,
       contextIsolation: true
     },
     backgroundColor: '#0a0e27'
   });
 
-  mainWindow.loadFile(path.join(__dirname, '../src/renderer/index.html'));
+  mainWindow.loadFile(indexPath);
 
   // Open DevTools in development
   if (process.env.NODE_ENV === 'development') {
@@ -161,6 +182,88 @@ ipcMain.handle(
     return savedPaths;
   }
 );
+
+ipcMain.handle('select-videos', async () => {
+  if (!mainWindow) return null;
+
+  const result = await dialog.showOpenDialog(mainWindow, {
+    properties: ['openFile', 'multiSelections'],
+    filters: [
+      {
+        name: 'Videos',
+        extensions: VIDEO_EXTENSIONS
+      }
+    ]
+  });
+
+  if (result.canceled) return null;
+  return result.filePaths;
+});
+
+ipcMain.handle(
+  'process-videos',
+  async (event, { videoPaths, ratio, quality }) => {
+    const sessionDir = await prepareVideoSession();
+    const results = [];
+
+    for (let i = 0; i < videoPaths.length; i++) {
+      const videoPath = videoPaths[i] as string;
+      const base = path.basename(videoPath, path.extname(videoPath));
+      const outputPath = path.join(sessionDir, `${i}_${base}_minimized.mp4`);
+      const fileName = path.basename(videoPath);
+
+      try {
+        const processed = await compressVideo({
+          input: videoPath,
+          outputPath,
+          ratio,
+          quality,
+          onProgress: (percent) => {
+            event.sender.send('video-progress', {
+              index: i,
+              total: videoPaths.length,
+              fileName,
+              percent
+            });
+          }
+        });
+        results.push(processed);
+      } catch (error) {
+        results.push({
+          originalPath: videoPath,
+          error: error instanceof Error ? error.message : 'Unknown error'
+        });
+      }
+    }
+
+    return results;
+  }
+);
+
+ipcMain.handle(
+  'save-videos',
+  async (_event, { processedVideos, saveFolder }) => {
+    return saveProcessedVideos(processedVideos, saveFolder);
+  }
+);
+
+ipcMain.handle('replace-videos', async (_event, { processedVideos }) => {
+  return replaceProcessedVideos(processedVideos);
+});
+
+ipcMain.handle('get-video-preview', async (_event, videoPath: string) => {
+  try {
+    const [stat, duration, dataUrl] = await Promise.all([
+      fs.stat(videoPath),
+      probeDuration(resolveFfmpegPath(), videoPath),
+      extractPoster(videoPath)
+    ]);
+    return { dataUrl, size: stat.size, duration };
+  } catch (error) {
+    console.error('Error reading video preview:', error);
+    return null;
+  }
+});
 
 ipcMain.handle('replace-images', async (event, { processedImages }) => {
   const replacedPaths = [];
@@ -381,10 +484,14 @@ ipcMain.handle('get-url-capture-settings', async () => {
 
 ipcMain.handle('set-url-capture-settings', async (event, settings) => {
   const current = store.get('urlCapture', {});
-  if (settings.defaultSizeMode !== undefined) current.defaultSizeMode = settings.defaultSizeMode;
-  if (settings.defaultPresets !== undefined) current.defaultPresets = settings.defaultPresets;
-  if (settings.defaultWidth !== undefined) current.defaultWidth = settings.defaultWidth;
-  if (settings.defaultHeight !== undefined) current.defaultHeight = settings.defaultHeight;
+  if (settings.defaultSizeMode !== undefined)
+    current.defaultSizeMode = settings.defaultSizeMode;
+  if (settings.defaultPresets !== undefined)
+    current.defaultPresets = settings.defaultPresets;
+  if (settings.defaultWidth !== undefined)
+    current.defaultWidth = settings.defaultWidth;
+  if (settings.defaultHeight !== undefined)
+    current.defaultHeight = settings.defaultHeight;
   store.set('urlCapture', current);
   return store.get('urlCapture');
 });
@@ -395,27 +502,34 @@ ipcMain.handle('get-saved-url-sets', async () => {
   return urlCapture.savedUrlSets ?? [];
 });
 
-ipcMain.handle('save-url-set', async (event, { name, urls }: { name: string; urls: string[] }) => {
-  try {
-    if (!name || !name.trim()) {
-      throw new Error('Name is required');
+ipcMain.handle(
+  'save-url-set',
+  async (event, { name, urls }: { name: string; urls: string[] }) => {
+    try {
+      if (!name || !name.trim()) {
+        throw new Error('Name is required');
+      }
+      if (!urls || !Array.isArray(urls) || urls.length === 0) {
+        throw new Error('At least one URL is required');
+      }
+
+      const urlCapture = store.get('urlCapture', {});
+      const sets = urlCapture.savedUrlSets ?? [];
+      const id = Date.now().toString();
+      sets.push({ id, name: name.trim(), urls, createdAt: Date.now() });
+      store.set('urlCapture', { ...urlCapture, savedUrlSets: sets });
+      console.log('URL set saved:', {
+        id,
+        name: name.trim(),
+        urlCount: urls.length
+      });
+      return sets;
+    } catch (error) {
+      console.error('Error saving URL set:', error);
+      throw error;
     }
-    if (!urls || !Array.isArray(urls) || urls.length === 0) {
-      throw new Error('At least one URL is required');
-    }
-    
-    const urlCapture = store.get('urlCapture', {});
-    const sets = urlCapture.savedUrlSets ?? [];
-    const id = Date.now().toString();
-    sets.push({ id, name: name.trim(), urls, createdAt: Date.now() });
-    store.set('urlCapture', { ...urlCapture, savedUrlSets: sets });
-    console.log('URL set saved:', { id, name: name.trim(), urlCount: urls.length });
-    return sets;
-  } catch (error) {
-    console.error('Error saving URL set:', error);
-    throw error;
   }
-});
+);
 
 ipcMain.handle('delete-url-set', async (event, id: string) => {
   const urlCapture = store.get('urlCapture', {});
@@ -444,8 +558,12 @@ ipcMain.handle(
       (resolve) => {
         const out = createWriteStream(result.filePath!);
         const archive = archiver('zip', { zlib: { level: 9 } });
-        out.on('close', () => resolve({ success: true, path: result.filePath! }));
-        archive.on('error', (err: Error) => resolve({ success: false, error: err.message }));
+        out.on('close', () =>
+          resolve({ success: true, path: result.filePath! })
+        );
+        archive.on('error', (err: Error) =>
+          resolve({ success: false, error: err.message })
+        );
         archive.pipe(out);
         for (const e of entries) {
           archive.append(Buffer.from(e.buffer), { name: e.filename });
@@ -477,4 +595,3 @@ ipcMain.handle('get-image-preview', async (event, imagePath) => {
     return null;
   }
 });
-

@@ -9,6 +9,35 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('save-images', data),
   replaceImages: (data: { processedImages: any[] }) =>
     ipcRenderer.invoke('replace-images', data),
+  selectVideos: () => ipcRenderer.invoke('select-videos'),
+  processVideos: (data: { videoPaths: string[]; ratio: number; quality: number }) =>
+    ipcRenderer.invoke('process-videos', data),
+  saveVideos: (data: { processedVideos: any[]; saveFolder: string }) =>
+    ipcRenderer.invoke('save-videos', data),
+  replaceVideos: (data: { processedVideos: any[] }) =>
+    ipcRenderer.invoke('replace-videos', data),
+  getVideoPreview: (videoPath: string) =>
+    ipcRenderer.invoke('get-video-preview', videoPath),
+  onVideoProgress: (
+    callback: (data: {
+      index: number;
+      total: number;
+      fileName: string;
+      percent: number;
+    }) => void
+  ) => {
+    const listener = (
+      _event: Electron.IpcRendererEvent,
+      data: {
+        index: number;
+        total: number;
+        fileName: string;
+        percent: number;
+      }
+    ) => callback(data);
+    ipcRenderer.on('video-progress', listener);
+    return () => ipcRenderer.removeListener('video-progress', listener);
+  },
   captureScreenshot: (data: {
     url: string;
     width?: number;

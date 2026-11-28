@@ -515,7 +515,16 @@ document.addEventListener('keydown', (e) => {
   }
   if ((e.ctrlKey || e.metaKey) && e.key === '2') {
     e.preventDefault();
+    document.getElementById('videoTabBtn').click();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === '3') {
+    e.preventDefault();
     document.getElementById('screenshotTabBtn').click();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === '4') {
+    e.preventDefault();
+    const btn = document.getElementById('passwordTabBtn');
+    if (btn) btn.click();
   }
   
   // Escape to close notifications
